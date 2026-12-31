@@ -1555,6 +1555,31 @@
     #faixa-ver{display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#1C1C1C;color:#fff;padding:8px 14px;font-size:13px;align-items:center;justify-content:space-between}
     #faixa-ver button{background:var(--gold);color:#fff;border:0;border-radius:16px;padding:6px 14px;cursor:pointer}
     .nv-tabs .adm-tab{flex:0 0 auto}
+    .ag-badge{background:var(--gold);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px}
+    #ag-modal{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center}
+    #ag-caixa{background:var(--cream);width:100%;max-width:600px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px 40px}
+    .ag-in{width:100%;min-width:0;border:1.5px solid var(--cream-dark);border-radius:10px;padding:10px;font:14px 'DM Sans',sans-serif;background:#fff;margin-bottom:10px;color:var(--text)}
+    .ag-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .ag-ck{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+    .ag-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    .ag-nav input{flex:1;min-width:0;border:1.5px solid var(--cream-dark);border-radius:10px;padding:8px;font-family:'DM Sans',sans-serif}
+    .ag-linha{display:flex;gap:8px;align-items:stretch;border-top:1px solid var(--cream-dark);padding:3px 0}
+    .ag-hora{width:42px;font-size:12px;color:var(--text-soft);padding-top:7px}
+    .ag-col{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+    .ag-item{text-align:left;background:#fff;border:0;border-left:6px solid;border-radius:10px;padding:8px 10px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text);box-shadow:var(--shadow-card)}
+    .ag-item span{display:block;font-size:12px;color:var(--text-soft)}
+    .ag-ok{font-style:normal;color:#4A6358}
+    .ag-falta{font-style:normal;font-size:11px;color:#A85A5A}
+    .ag-topo{display:flex;gap:14px;align-items:center}
+    .ag-marcas .ag-ck{justify-content:flex-end;font-weight:700}
+    .ag-marcas input{width:22px;height:22px}
+    .ag-livre{width:100%;height:30px;border:0;background:transparent;color:#c9c2b4;text-align:left;padding-left:8px;cursor:pointer;font-size:16px}
+    .ag-tipo{display:grid;grid-template-columns:34px 1fr 70px 48px 20px;gap:5px;align-items:start}
+    .ag-tipo input[type=color]{width:34px;height:40px;border:0;background:none;padding:0}
+    .fi-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
+    .fi-box{background:#fff;border-radius:14px;padding:12px;box-shadow:var(--shadow-card)}
+    .fi-box small{display:block;font-size:11px;color:var(--text-soft)}
+    .fi-box b{font-size:17px}
   </style>
 </head>
 <body>
@@ -1738,6 +1763,7 @@
         <div class="nv-rot">Minhas consultas</div>
         <div id="home-lista-consultas"></div>
       </div>
+      <div class="nv-card destaque" id="home-divida" style="display:none"></div>
 
       <button class="nv-btn" onclick="abrirFome()">Bateu a fome, e agora?</button>
       <button class="nv-btn claro" style="margin-bottom:18px" onclick="abrirTrocas()">Não tenho esse alimento</button>
@@ -2426,8 +2452,10 @@
     <div class="nv-tabs" style="display:flex;overflow-x:auto;white-space:nowrap;background:#fff;border-bottom:1px solid var(--cream-dark);padding:0 12px;">
       <button class="adm-tab active" id="tab-pendentes" onclick="adminMudarAba('pendentes')">Pendentes <span id="badge-pendentes" style="background:var(--gold);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;">0</span></button>
       <button class="adm-tab" id="tab-ativas" onclick="adminMudarAba('ativas')">Ativas e Pausadas <span id="badge-ativas" style="background:rgba(0,0,0,0.08);color:var(--text-soft);border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;">0</span></button>
-      <button class="adm-tab" id="tab-agenda" onclick="adminMudarAba('agenda')">Agenda</button>
-      <button class="adm-tab" id="tab-aniversarios" onclick="adminMudarAba('aniversarios')">🎂 Aniversários</button>
+      <button class="adm-tab" id="tab-agenda" onclick="adminMudarAba('agenda')">📅 Agenda</button>
+      <button class="adm-tab" id="tab-financeiro" onclick="adminMudarAba('financeiro')">💰 Financeiro</button>
+      <button class="adm-tab" id="tab-lembrete" onclick="adminMudarAba('lembrete')">⏰ 7 dias antes <span id="badge-lembrete" class="ag-badge">0</span></button>
+      <button class="adm-tab" id="tab-confirma" onclick="adminMudarAba('confirma')">✅ Confirmação <span id="badge-confirma" class="ag-badge">0</span></button>
       <button class="adm-tab" id="tab-avisos" onclick="adminMudarAba('avisos')">🔔 Avisos</button>
       <button class="adm-tab" id="tab-conteudo" onclick="adminMudarAba('conteudo')">✏️ Conteúdo</button>
     </div>
@@ -2446,6 +2474,9 @@
       <div id="lista-ativas" style="display:none;"></div>
       <div id="lista-aniversarios" style="display:none;overflow-y:auto;max-height:calc(100vh - 280px);"></div>
 
+      <div id="lista-financeiro" style="display:none;"></div>
+      <div id="lista-lembrete" style="display:none;"></div>
+      <div id="lista-confirma" style="display:none;"></div>
       <div id="lista-avisos" style="display:none;"></div>
       <div id="lista-conteudo" style="display:none;"></div>
 
@@ -2531,26 +2562,8 @@
         </select>
       </div>
 
-      <div><label class="nv-rot">Pacote pago em</label><input type="date" id="modal-pago" class="form-input" style="padding:10px 12px;" /></div>
-      <button class="nv-btn claro" onclick="novoPacote()">Novo pacote</button>
-
       <!-- Agenda -->
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <div style="font-size:11px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.08em;padding-bottom:8px;border-bottom:1px solid var(--cream-dark);">Agenda de consultas</div>
-        <div id="lista-agenda"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <input type="date" id="nova-data" class="form-input" style="padding:10px 12px;" />
-          <input type="time" id="nova-hora" class="form-input" value="08:00" style="padding:10px 12px;" />
-        </div>
-        <select id="nova-tipo" class="form-input" style="padding:10px 12px;appearance:none;margin-top:4px;">
-          <option value="consulta">Consulta</option>
-          <option value="primeira">Primeira consulta</option>
-          <option value="quinzenal">Pacote quinzenal</option>
-          <option value="semanal">Pacote semanal</option>
-          <option value="retorno">Retorno</option>
-        </select>
-        <button onclick="adicionarConsulta()" style="width:100%;padding:10px;background:var(--sage-pale);color:var(--sage);border:1.5px dashed var(--sage-light);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;">+ Adicionar data</button>
-      </div>
+      <div><label class="nv-rot">Consultas</label><div id="lista-agenda"></div><button class="nv-btn claro" onclick="agMarcarDaFicha()">+ Marcar na agenda</button></div>
 
       <!-- Cardápio -->
       <div style="display:flex;flex-direction:column;gap:6px;">
@@ -2594,6 +2607,8 @@
   <div class="nv-corpo" id="extra-corpo"></div>
 </div>
 <div id="faixa-ver"><span id="faixa-nome"></span><button onclick="voltarPainel()">Voltar ao painel</button></div>
+
+<div id="ag-modal"><div id="ag-caixa"><div class="nv-row"><h3 class="nv-h" id="ag-titulo" style="flex:1;margin:0"></h3><button class="nv-chip toque" onclick="agFechar()">Fechar</button></div><div id="ag-corpo" style="margin-top:12px"></div></div></div>
 
 <!-- Toast -->
 <div class="toast" id="toast"></div>
@@ -4921,7 +4936,16 @@ Posso confirmar? 😊`;
   }
 
   // ─── CONSULTAS ───
+  function renderDivida(p) {
+    const l = (p.divida || []).filter(d => d.data < hojeISO());
+    const el = $('home-divida'); el.style.display = l.length ? '' : 'none';
+    if (!l.length) return;
+    const datas = l.map(d => dm(d.data));
+    const quais = datas.length > 1 ? 'às consultas de ' + datas.slice(0,-1).join(', ') + ' e ' + datas.at(-1) : 'à consulta de ' + datas[0];
+    el.textContent = `Há um valor em aberto de ${l.reduce((s,d) => s + d.valor, 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'})}, referente ${quais}.`;
+  }
   function renderConsultas(p) {
+    renderDivida(p);
     const wrap = $('home-consultas-wrap'), lista = $('home-lista-consultas');
     const hoje = hojeISO();
     const cs = (p.consultas || []).filter(c => c.data).sort((a,b) => (a.data + (a.hora||'')).localeCompare(b.data + (b.hora||'')));
@@ -4929,7 +4953,7 @@ Posso confirmar? 😊`;
     wrap.style.display = '';
     lista.innerHTML = cs.map(c => {
       const foi = c.data < hoje, hj = c.data === hoje;
-      return `<div class="nv-linha${foi ? ' foi' : ''}"><div><b>${semana(c.data)}, ${dm(c.data)}</b><div class="nv-sub">${foi ? '✓ Já foi' : (hj ? 'Hoje' : '') + (c.hora ? (hj ? ' às ' : 'às ') + esc(c.hora) : '')}</div></div><span class="nv-chip">${esc(ROTULO_TIPO[c.tipo] || 'Consulta')}</span></div>`;
+      return `<div class="nv-linha${foi ? ' foi' : ''}"><div><b>${semana(c.data)}, ${dm(c.data)}</b><div class="nv-sub">${foi ? '✓ Já foi' : (hj ? 'Hoje' : '') + (c.hora ? (hj ? ' às ' : 'às ') + esc(c.hora) : '')}</div></div><span class="nv-chip">${esc(c.rotulo || ROTULO_TIPO[c.tipo] || 'Consulta')}</span></div>`;
     }).join('') + (p.pacotePagoEm ? `<div class="nv-pago">Pacote pago em ${dm(p.pacotePagoEm)}</div>` : '');
   }
 
@@ -5293,7 +5317,6 @@ Posso confirmar? 😊`;
     historicoTemp = [...(p.historicoConsultas || [])];
     _abrirGerenciar(uid);
     $('modal-recado').value = p.recado || '';
-    $('modal-pago').value = p.pacotePagoEm || '';
     const ds = p.duvidas || [];
     $('modal-duvidas').innerHTML = ds.length ? ds.map(d => `<div class="nv-card"><div class="nv-sub">${dm(d.data)}</div><div class="nv-texto">${esc(d.t)}</div></div>`).join('') : '<div class="nv-sub">Nenhuma anotação.</div>';
     const d = p.desafioConsultorio;
@@ -5318,15 +5341,58 @@ Posso confirmar? 😊`;
   };
   window._removerConsulta = i => removerConsulta(i);
   window._enviarWhatsApp = i => enviarWhatsApp(i);
+  // textos da Talita (só a primeira consulta foi trocada, a pedido dela)
   function enviarMensagem(p, c) {
-    const n = primeiro(p.nome), h = c.hora || '', tipo = c.tipo || p.tipoAtendimento || '';
-    const quando = c.data === hojeISO() ? 'HOJE' : c.data === somaDias(hojeISO(),1) ? 'AMANHÃ' : `no dia ${dm(c.data)}`;
-    const fim = '\n\nNutricionista Talita Codogni - CRN 34022';
-    let m;
-    if (tipo === 'primeira') m = `Oi, ${n}! Tudo bem? 💚\nEstou ansiosa para te conhecer ${quando.toLowerCase()} às ${h}!\nÉ nossa primeira consulta, então você já receberá sua pasta personalizada e faremos a avaliação completa na balança de bioimpedância de 50 parâmetros.\nQualquer dúvida, me chama. Até lá!${fim}\n\nPosso confirmar? 😊\n\nPara sua consulta, veja aqui como se preparar para a pesagem:\nhttps://drive.google.com/file/d/1cSVXimbGUO7Bw5myxX6iWy4AghRfz_Nq/view?usp=drive_link`;
-    else if (tipo === 'quinzenal' || tipo === 'semanal') m = `Bom dia, ${n}! 🥰\nPassando para lembrar do nosso pacote ${quando} às ${h}.\nCaso não possa comparecer o retorno NÃO poderá ser remarcado, pois ele é ${tipo} após a consulta fechada no pacote.\nTenha um bom dia e até lá!${fim}\n\nPosso confirmar? 😊`;
-    else m = `Bom dia ${n}! 🥰\nPassando para lembrar da nossa consulta ${quando} às ${h}.\nCaso não possa comparecer avisar com antecedência ou a consulta será cobrada.\nTenha um bom dia e até lá!${fim}\n\nPosso confirmar? 😊`;
-    zap(p.telefone, m);
+    const nome = primeiro(p.nome), hora = c.hora || '', tipo = c.tipo || p.tipoAtendimento || '';
+    let msg = '';
+    if (tipo === 'primeira') {
+      msg = `Oi, ${nome}! Que alegria, amanhã às ${hora} a gente se conhece! 🥰
+Quero que você se sinta em casa. Vamos conversar com calma e fazer a sua avaliação completa.
+Separei esse horário só para você, e venha na hora combinada para aproveitarmos cada minutinho.
+Se surgir algum imprevisto, me avise com antecedência, por gentileza, assim consigo oferecer o horário a outra pessoa.
+Tenha um bom dia e até amanhã! 💚
+
+Nutricionista Talita Codogni - CRN 34022
+
+Para sua consulta, veja aqui como se preparar para a pesagem:
+https://drive.google.com/file/d/1cSVXimbGUO7Bw5myxX6iWy4AghRfz_Nq/view?usp=drive_link`;
+    } else if (tipo === 'consulta') {
+      msg = `Bom dia ${nome}! 🥰
+Passando para lembrar da nossa consulta AMANHÃ às ${hora}.
+Caso não possa comparecer avisar com antecedência ou a consulta será cobrada.
+Tenha um bom dia e até amanhã!
+
+Nutricionista - Talita Codogni- CRN 34022`;
+    } else if (tipo === 'quinzenal') {
+      msg = `Bom dia, ${nome}! 🥰
+Passando para lembrar do nosso pacote AMANHÃ às ${hora}.
+Caso não possa comparecer o retorno NÃO poderá ser remarcado, pois ele é quinzenal após a consulta fechada no pacote.
+Tenha um bom dia e até amanhã!
+
+Nutricionista Talita Codogni - CRN 34022`;
+    } else if (tipo === 'vinte' || tipo === 'pacote') {
+      msg = `Bom dia, ${nome}! 🥰
+Passando para lembrar do nosso pacote AMANHÃ às ${hora}.
+Caso não possa comparecer o retorno NÃO poderá ser remarcado, pois ele é de 20 dias após a consulta fechada no pacote.
+Tenha um bom dia e até amanhã!
+
+Nutricionista Talita Codogni - CRN 34022`;
+    } else if (tipo === 'semanal') {
+      msg = `Bom dia, ${nome}! 🥰
+Passando para lembrar do nosso pacote AMANHÃ às ${hora}.
+Caso não possa comparecer o retorno NÃO poderá ser remarcado, pois ele é semanal após a consulta fechada no pacote.
+Tenha um bom dia e até amanhã!
+
+Nutricionista Talita Codogni - CRN 34022`;
+    } else {
+      msg = `Bom dia ${nome}! 🥰
+Passando para lembrar da nossa consulta AMANHÃ às ${hora}.
+Caso não possa comparecer avisar com antecedência ou a consulta será cobrada.
+Tenha um bom dia e até amanhã!
+
+Nutricionista - Talita Codogni- CRN 34022`;
+    }
+    zap(p.telefone, msg);
   }
   enviarWhatsAppDireto = (uid, data, hora, tipo) => { const p = achar(uid); if (p) enviarMensagem(p, { data, hora, tipo }); };
   window._enviarWhatsAppDireto = enviarWhatsAppDireto;
@@ -5385,6 +5451,395 @@ Posso confirmar? 😊`;
 
   // ao sair da conta, esquece o paciente anterior
   onAuthStateChanged(auth, u => { if (!u) { iniciadoUid = null; dadosPerfil = {}; checklistPronto = false; } });
+
+  // ═══════════════ AGENDA E FINANCEIRO ═══════════════
+  const CORES_T = ['#4A6358','#C9963A','#7C5AAF','#B5646E','#4F86B5','#6B8A7A','#D4794A','#8A8A8A'];
+  const tp = (nome, i, valor = 0) => ({ id:'t' + i, nome, cor: CORES_T[i % CORES_T.length], valor, n: 1 });
+  const CFG_PADRAO = () => ({
+    inicio:'07:00', fim:'20:30', passo:15, dias:[1,2,3,4,5,6],
+    tipos: ['Consulta nova','Consulta retorno','Retorno','Retorno online','Consulta online','Bioimpedância','Coach','Pacote Semanal','Pacote Quinzenal','Pacote vinte dias','Detox','Detox 2023','Detox Power','Guia','Protocolo Verão','Troca']
+      .map((n,i) => tp(n, i, n === 'Detox' ? 297 : n === 'Detox 2023' ? 280 : 0))
+  });
+  let CFG = CFG_PADRAO(), cfgOk = false, cfgCarregada = false, migrando = false;
+  let m1 = {}, m2 = {}, mx = {}, agUns = [];
+  let agDia = hojeISO(), finMes = hojeISO().slice(0,7), editItem = null;
+  const mesesLidos = {};
+
+  const BRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+  const num = s => { s = String(s ?? '').replace(/[R$\s]/g,''); if (s.includes(',')) s = s.replace(/\./g,'').replace(',','.'); return Math.round((parseFloat(s) || 0) * 100) / 100; };
+  const itens = () => Object.values({ ...mx, ...m2, ...m1 });
+  const ordem = (a,b) => (a.data + a.hora).localeCompare(b.data + b.hora);
+  const marcado = i => i.status === 'marcado' || i.status === 'veio';
+  // dinheiro pago nunca some; ausência em pacote continua devendo
+  const temSerie = i => itens().some(x => x.serie === i.serie && x.id !== i.id);
+  const conta = i => !i.troca && i.valor > 0 && (marcado(i) || i.pago || (i.status === 'faltou' && temSerie(i)));
+  const aberto = i => conta(i) && !i.pago;
+  const tipoDe = id => CFG.tipos.find(t => t.id === id);
+  const semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const AVISO_REGRAS = '<div class="nv-card destaque"><b>Falta colar as Regras novas no Firebase.</b><br>Sem elas a agenda não grava. Depois de colar, atualize a página.</div>';
+
+  async function carregarAgenda() {
+    agUns.forEach(u => u()); agUns = [];
+    try {
+      const s = await getDoc(doc(db,'config','agenda'));
+      CFG = s.exists() ? { ...CFG_PADRAO(), ...s.data() } : CFG_PADRAO();
+      cfgOk = true;
+    } catch (e) { cfgOk = false; cfgCarregada = true; redesenhar(); return; }
+    cfgCarregada = true;
+    const corte = somaDias(hojeISO(), -120);
+    const ler = (q, qual) => agUns.push(onSnapshot(q, s => {
+      const m = Object.fromEntries(s.docs.map(d => [d.id, { ...d.data(), id: d.id }]));
+      if (qual === 1) m1 = m; else m2 = m;
+      redesenhar();
+    }, e => { console.error(e); cfgOk = false; redesenhar(); }));
+    ler(query(collection(db,'agenda'), where('data','>=', corte)), 1);
+    ler(query(collection(db,'agenda'), where('aberto','==', true)), 2);
+    migrar();
+  }
+  const _iniciarAdmin = iniciarAdmin;
+  iniciarAdmin = function () { _iniciarAdmin(); carregarAgenda(); };
+
+  function redesenhar() {
+    if (abaAtual === 'agenda') renderAgendaAdmin();
+    if (abaAtual === 'financeiro') renderFinanceiro();
+    renderEnviarHoje();
+    if (pacienteAtual) renderAgenda();
+  }
+
+  // leva para a agenda as datas que já estavam nas fichas (uma única vez)
+  async function migrar() {
+    if (!cfgOk || CFG.migrado || migrando || !todosOsPacientes.length) return;
+    migrando = true;
+    try {
+      for (const p of todosOsPacientes) {
+        const grupos = [[p.consultas || [], 'mig_' + p.id], [p.historicoConsultas || [], 'hist_' + p.id]];
+        for (const [lista, serie] of grupos) for (const c of lista) {
+          if (!c.data) continue;
+          const id = `m_${p.id}_${c.data}_${(c.hora || '').replace(':','')}`;
+          await setDoc(doc(db,'agenda', id), {
+            data: c.data, hora: c.hora || '08:00', uid: p.id, nome: p.nome || 'Paciente', tel: p.telefone || '',
+            tipoId: '', tipoNome: ROTULO_TIPO[c.tipo] || 'Consulta', cor: CORES_T[0], tipo: c.tipo || 'consulta',
+            rotulo: ROTULO_TIPO[c.tipo] || 'Consulta', serie, extra: false, valor: 0, pago: serie.startsWith('mig_') && !!p.pacotePagoEm,
+            pagoEm: serie.startsWith('mig_') ? (p.pacotePagoEm || '') : '', mostrar: true, status: 'marcado', troca: false, aberto: false, migrado: true
+          });
+        }
+      }
+      CFG.migrado = true;
+      await setDoc(doc(db,'config','agenda'), CFG);
+    } catch (e) { console.error(e); showToast('Não consegui trazer as datas antigas'); }
+    migrando = false;
+  }
+
+  // copia para a ficha do paciente só o que ele pode ver
+  async function sincronizar(uid) {
+    if (!uid || !achar(uid)) return;
+    const s = await getDocs(query(collection(db,'agenda'), where('uid','==', uid)));
+    const todos = s.docs.map(d => ({ ...d.data(), id: d.id })), hoje = hojeISO();
+    const marc = todos.filter(marcado);
+    const series = new Set(marc.filter(i => i.data >= hoje).map(i => i.serie));
+    const vis = marc.filter(i => series.has(i.serie)).sort(ordem);
+    const pg = vis.filter(i => i.pago && i.pagoEm && vis.filter(x => x.serie === i.serie).length > 1).map(i => i.pagoEm).sort().pop() || '';
+    const dados = {
+      consultas: vis.map(i => ({ data: i.data, hora: i.hora, tipo: i.tipo, rotulo: i.rotulo })),
+      pacotePagoEm: pg,
+      divida: todos.filter(i => aberto(i) && i.mostrar !== false).sort(ordem).map(i => ({ data: i.data, valor: i.valor }))
+    };
+    await updateDoc(doc(db,'users', uid), dados);
+    Object.assign(achar(uid), dados);
+  }
+
+  async function gravarItem(item) {
+    item.aberto = aberto(item);
+    const { id, ...d } = item;
+    await setDoc(doc(db,'agenda', id), d);
+    if (mx[id]) mx[id] = item;
+  }
+  const falhou = e => { console.error(e); showToast('Não salvou. Confira a internet e as Regras'); };
+
+  // ─── VISÃO DO DIA ───
+  const emMin = h => +h.slice(0,2) * 60 + +h.slice(3,5);
+  const emHora = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+  renderAgendaAdmin = function () {
+    const el = $('lista-agenda-admin'); if (!el) return;
+    if (!cfgCarregada) return void (el.innerHTML = '<div class="nv-vazio">Carregando...</div>');
+    if (!cfgOk) return void (el.innerHTML = AVISO_REGRAS);
+    const hoje = hojeISO();
+    const dow = new Date(agDia + 'T12:00:00Z').getUTCDay();
+    const seg = somaDias(agDia, -((dow + 6) % 7));
+    const todos = itens();
+    const doDia = todos.filter(i => i.data === agDia).sort(ordem);
+    const marc = doDia.filter(i => i.status !== 'desmarcado');
+    const slots = [];
+    for (let m = emMin(CFG.inicio); m <= emMin(CFG.fim); m += +CFG.passo) slots.push(emHora(m));
+    marc.forEach(i => { if (!slots.includes(i.hora)) slots.push(i.hora); });
+    slots.sort();
+    const cartao = i => `<button class="ag-item" style="border-left-color:${esc(i.cor)}" onclick="agEditar('${i.id}')"><b>${esc(i.nome)}${i.status === 'veio' ? ' <em class="ag-ok">✓</em>' : i.status === 'faltou' ? ' <em class="ag-falta">ausência</em>' : ''}</b><span>${esc(i.tipoNome)}</span></button>`;
+    el.innerHTML = `<div class="ag-nav"><button class="nv-seta" onclick="agIr('${somaDias(agDia,-7)}')">‹</button><input type="date" value="${agDia}" onchange="this.value && agIr(this.value)"><button class="nv-seta" onclick="agIr('${somaDias(agDia,7)}')">›</button><button class="nv-chip toque" onclick="agIr('${hoje}')">Hoje</button></div>
+      <div class="nv-dias">${[0,1,2,3,4,5].map(n => somaDias(seg,n)).map(d => { const q = todos.filter(i => i.data === d && marcado(i)).length; return `<button class="nv-dia${d === agDia ? ' on' : ''}" onclick="agIr('${d}')"><small>${semana(d).slice(0,3)} ${+d.slice(8)}</small><b>${q || '·'}</b></button>`; }).join('')}</div>
+      <button class="nv-btn" onclick="agNovo('${agDia}','')">+ Marcar</button>
+      <div class="nv-sub">${semana(agDia)}, ${dm(agDia)} · ${marc.length} marcado(s)${CFG.dias.includes(dow) ? '' : ' · dia sem atendimento'}</div>
+      <div class="ag-grade">${slots.map(h => { const l = marc.filter(i => i.hora === h); return `<div class="ag-linha"><span class="ag-hora">${h}</span><div class="ag-col">${l.length ? l.map(cartao).join('') : `<button class="ag-livre" onclick="agNovo('${agDia}','${h}')">+</button>`}</div></div>`; }).join('')}</div>
+      <button class="nv-btn claro" onclick="agConfig()">⚙️ Tipos, valores e horários</button>`;
+  };
+  window.agIr = async d => { agDia = d; await lerMes(d.slice(0,7)); renderAgendaAdmin(); };
+
+  // meses antigos só são lidos quando ela abre
+  async function lerMes(mes) {
+    if (mesesLidos[mes] || mes + '-01' >= somaDias(hojeISO(), -120)) return;
+    try {
+      const s = await getDocs(query(collection(db,'agenda'), where('data','>=', mes + '-01'), where('data','<=', mes + '-31')));
+      s.docs.forEach(d => mx[d.id] = { ...d.data(), id: d.id }); mesesLidos[mes] = true;
+    } catch (e) { falhou(e); }
+  }
+
+  // ─── MARCAR / EDITAR ───
+  const rotuloPaciente = p => {
+    const rep = todosOsPacientes.filter(x => semAcento(x.nome) === semAcento(p.nome)).length > 1;
+    return rep ? `${p.nome} (${p.email})` : p.nome || '';
+  };
+  const pacientePorNome = t => todosOsPacientes.find(p => semAcento(rotuloPaciente(p)) === semAcento(t));
+  function caixa(titulo, html) {
+    $('ag-titulo').textContent = titulo; $('ag-corpo').innerHTML = html; $('ag-modal').style.display = 'flex'; $('ag-caixa').scrollTop = 0;
+  }
+  window.agFechar = () => { $('ag-corpo').innerHTML = ''; $('ag-modal').style.display = 'none'; editItem = null; };
+
+  function formulario(i, novo) {
+    const opts = CFG.tipos.map(t => `<option value="${t.id}"${t.id === i.tipoId ? ' selected' : ''}>${esc(t.nome)}</option>`).join('');
+    const nomeCampo = i.uid && achar(i.uid) ? rotuloPaciente(achar(i.uid)) : i.nome;
+    caixa(novo ? 'Marcar' : 'Editar', `
+      <label class="nv-rot">Nome</label><input id="ag-nome" class="ag-in" list="ag-nomes" value="${esc(nomeCampo)}" placeholder="Digite o nome" oninput="agNomeMudou()" autocomplete="off">
+      <datalist id="ag-nomes">${todosOsPacientes.map(p => `<option value="${esc(rotuloPaciente(p))}">`).join('')}</datalist>
+      <div id="ag-semapp" style="display:none"><div class="nv-sub">Não tem o app. Fica só na sua agenda.</div><label class="nv-rot">WhatsApp</label><input id="ag-tel" class="ag-in" type="tel" value="${esc(i.tel)}"></div>
+      <div class="ag-topo"><div style="flex:1"><div id="ag-vbox"><label class="nv-rot">Valor (R$)</label><input id="ag-valor" class="ag-in" inputmode="decimal" value="${i.valor ? String(i.valor).replace('.',',') : ''}" placeholder="0"></div></div>${novo ? '' : `<div class="ag-marcas"><label class="ag-ck">Confirmado <input type="checkbox" id="ag-veio"${i.status === 'veio' ? ' checked' : ''} onchange="if(this.checked) document.getElementById('ag-falta').checked=false"></label><label class="ag-ck">Ausência <input type="checkbox" id="ag-falta"${i.status === 'faltou' ? ' checked' : ''} onchange="if(this.checked) document.getElementById('ag-veio').checked=false"></label></div>`}</div>
+      <label class="nv-rot">Tipo</label><select id="ag-tipo" class="ag-in" onchange="agTipoMudou()">${i.tipoId ? '' : `<option value="">${esc(i.tipoNome || 'Escolha o tipo')}</option>`}${opts}</select>
+      <label class="nv-rot">Observação (só você vê)</label><input id="ag-obs" class="ag-in" value="${esc(i.obs || '')}">
+      <div class="ag-2"><div><label class="nv-rot">Data</label><input id="ag-data" class="ag-in" type="date" value="${i.data}"></div><div><label class="nv-rot">Hora</label><input id="ag-hora" class="ag-in" type="time" step="900" value="${i.hora}"></div></div>
+      ${novo ? `<div class="ag-2"><div><label class="nv-rot">Encontros</label><input id="ag-n" class="ag-in" type="number" min="1" max="30" value="1"></div><div><label class="nv-rot">A cada</label><select id="ag-int" class="ag-in"><option value="7">7 dias</option><option value="15" selected>15 dias</option><option value="20">20 dias</option></select></div></div><div class="nv-sub">Com mais de 1 encontro, o valor fica no primeiro e os outros entram como Pacote.</div>` : ''}
+      <div id="ag-troca" style="display:none"><label class="nv-rot">O que você fez</label><input id="ag-fiz" class="ag-in" value="${esc(i.fiz || '')}"><label class="nv-rot">O que você recebeu</label><input id="ag-recebi" class="ag-in" value="${esc(i.recebi || '')}"></div>
+      <div id="ag-pg"><label class="ag-ck"><input type="checkbox" id="ag-pago"${i.pago ? ' checked' : ''}> Já pagou</label><label class="ag-ck"><input type="checkbox" id="ag-mostrar"${i.mostrar !== false ? ' checked' : ''}> Se não pagar, mostrar para o paciente</label></div>
+      <button class="nv-btn" id="ag-salvar" onclick="agSalvar()">Salvar</button>
+      ${novo ? '' : (marcado(i) ? `<button class="nv-btn claro" onclick="agStatus('desmarcado')">Desmarcou</button>` : `<button class="nv-btn claro" onclick="agStatus('marcado')">Voltar a marcar</button>`) + `<button class="nv-btn claro" style="color:#A85A5A;border-color:#A85A5A" onclick="agExcluir()">🗑️ Apagar</button>`}`);
+    agNomeMudou(); trocaVisivel();
+  }
+  const trocaVisivel = () => {
+    const t = tipoDe($('ag-tipo').value), troca = t ? /troca|permuta/i.test(t.nome) : !!editItem?.troca;
+    $('ag-troca').style.display = troca ? '' : 'none'; $('ag-vbox').style.display = troca ? 'none' : ''; $('ag-pg').style.display = troca ? 'none' : '';
+    return troca;
+  };
+  window.agTipoMudou = () => { const t = tipoDe($('ag-tipo').value); if (!t) return; $('ag-valor').value = t.valor ? String(t.valor).replace('.',',') : ''; if ($('ag-n')) $('ag-n').value = t.n || 1; if ($('ag-int')) $('ag-int').value = /semanal/i.test(t.nome) ? '7' : /vinte/i.test(t.nome) ? '20' : '15'; trocaVisivel(); };
+  window.agNomeMudou = () => { const v = $('ag-nome').value.trim(); $('ag-semapp').style.display = v && !pacientePorNome(v) ? '' : 'none'; };
+  window.agNovo = (data, hora, uid) => {
+    if (!cfgOk) return showToast('Falta colar as Regras no Firebase');
+    const p = uid ? achar(uid) : null;
+    editItem = { data, hora: hora || '08:00', uid: p?.id || null, nome: p?.nome || '', tel: p?.telefone || '', tipoId:'', valor:0, mostrar:true, novo:true };
+    formulario(editItem, true);
+  };
+  window.agEditar = id => { const i = itens().find(x => x.id === id); if (!i) return; editItem = { ...i }; formulario(editItem, false); };
+
+  window.agSalvar = async () => {
+    const base = editItem; if (!base) return;
+    await migrar();
+    if (!CFG.migrado) return showToast('Ainda trazendo as datas antigas. Tente de novo');
+    const nomeDigitado = $('ag-nome').value.trim(), p = pacientePorNome(nomeDigitado);
+    const data = $('ag-data').value, hora = $('ag-hora').value, t = tipoDe($('ag-tipo').value);
+    if (!nomeDigitado) return showToast('Escreva o nome');
+    if (!data || !hora) return showToast('Escolha data e hora');
+    if (!t && base.novo) return showToast('Escolha o tipo');
+    if (itens().some(x => x.id !== base.id && marcado(x) && x.data === data && x.hora === hora) && !confirm(`Já tem alguém às ${hora}. Marcar mesmo assim?`)) return;
+    const troca = trocaVisivel(), tnome = t ? t.nome : base.tipoNome;
+    const extra = !!base.extra;
+    const tipo = extra || !t ? base.tipo || 'consulta' : /consulta nova/i.test(tnome) ? 'primeira' : /retorno/i.test(tnome) ? 'retorno' : /semanal/i.test(tnome) ? 'semanal' : /quinzenal/i.test(tnome) ? 'quinzenal' : /vinte/i.test(tnome) ? 'vinte' : /pacote/i.test(tnome) ? 'pacote' : 'consulta';
+    const rotulo = !t && base.rotulo ? base.rotulo : extra || /pacote/i.test(tnome) ? 'Pacote' : /retorno/i.test(tnome) ? 'Retorno' : /consulta/i.test(tnome) ? 'Consulta' : tnome;
+    const valor = troca ? 0 : num($('ag-valor').value);
+    const pago = !troca && $('ag-pago').checked;
+    const item = {
+      id: base.id || 'a' + Date.now() + Math.random().toString(36).slice(2,6),
+      data, hora, uid: p?.id || null, nome: p?.nome || nomeDigitado, tel: p?.telefone || $('ag-tel').value.trim(),
+      tipoId: t?.id || '', tipoNome: tnome, cor: t?.cor || base.cor || CORES_T[0], tipo, rotulo,
+      serie: base.serie || 's' + Date.now(), extra, valor, pago, pagoEm: pago ? (base.pago && base.pagoEm ? base.pagoEm : hojeISO()) : '',
+      mostrar: $('ag-mostrar').checked, status: base.novo ? 'marcado' : $('ag-veio').checked ? 'veio' : $('ag-falta').checked ? 'faltou' : base.status === 'desmarcado' ? 'desmarcado' : 'marcado', troca, fiz: $('ag-fiz').value.trim(), recebi: $('ag-recebi').value.trim(), obs: $('ag-obs').value.trim()
+    };
+    const btn = $('ag-salvar'); btn.disabled = true; btn.textContent = 'Salvando...';
+    try {
+      await gravarItem(item);
+      const n = base.novo ? Math.min(30, Math.max(1, +$('ag-n').value || 1)) : 1, inter = base.novo ? +$('ag-int').value : 0;
+      for (let k = 1; k < n; k++) {
+        let d = somaDias(data, k * inter);
+        if (new Date(d + 'T12:00:00Z').getUTCDay() === 0) d = somaDias(d, 1);
+        await gravarItem({ ...item, id: item.id + '_' + k, data: d, tipoId: '', tipoNome: 'Pacote', extra: true, valor: 0, pago: true, pagoEm: item.pagoEm, rotulo: 'Pacote', tipo: /semanal/i.test(tnome) ? 'semanal' : /quinzenal/i.test(tnome) ? 'quinzenal' : inter === 7 ? 'semanal' : inter === 15 ? 'quinzenal' : 'vinte' });
+      }
+      await sincronizar(item.uid);
+      if (base.uid && base.uid !== item.uid) await sincronizar(base.uid);
+      agDia = data; agFechar(); showToast('Salvo!'); redesenhar();
+    } catch (e) { falhou(e); btn.disabled = false; btn.textContent = 'Salvar'; }
+  };
+  async function alterar(item, mud) {
+    const novo = { ...item, ...mud };
+    await gravarItem(novo); await sincronizar(novo.uid);
+  }
+  window.agStatus = async s => {
+    const i = editItem; if (!i) return;
+    try { await alterar(i, { status: s }); agFechar(); showToast('Salvo!'); redesenhar(); } catch (e) { falhou(e); }
+  };
+  window.agExcluir = async () => {
+    const i = editItem; if (!i || !confirm('Apagar? Sai da agenda e do financeiro.')) return;
+    try { await deleteDoc(doc(db,'agenda', i.id)); delete mx[i.id]; delete m1[i.id]; delete m2[i.id]; await sincronizar(i.uid); agFechar(); redesenhar(); } catch (e) { falhou(e); }
+  };
+
+  // ─── TIPOS E HORÁRIOS ───
+  const linhaTipo = t => `<div class="ag-tipo" data-id="${t.id}"><input type="color" value="${t.cor}"><input class="ag-in" data-c="nome" value="${esc(t.nome)}" placeholder="Nome"><input class="ag-in" data-c="valor" inputmode="decimal" value="${t.valor || ''}" placeholder="R$"><input class="ag-in" data-c="n" type="number" min="1" value="${t.n || 1}" title="encontros"><button class="nv-link" onclick="this.parentElement.remove()">×</button></div>`;
+  window.agConfig = () => {
+    caixa('Tipos e horários', `<div class="ag-2"><div><label class="nv-rot">Começa</label><input id="cf-ini" class="ag-in" type="time" value="${CFG.inicio}"></div><div><label class="nv-rot">Termina</label><input id="cf-fim" class="ag-in" type="time" value="${CFG.fim}"></div></div>
+      <label class="nv-rot">De quantos em quantos minutos</label><select id="cf-passo" class="ag-in">${[15,20,30,60].map(v => `<option${v === +CFG.passo ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <label class="nv-rot">Dias de atendimento</label><div class="nv-chips">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d,i) => `<button class="nv-chip toque cf-dia${CFG.dias.includes(i) ? ' on' : ''}" data-d="${i}" onclick="this.classList.toggle('on')">${d}</button>`).join('')}</div>
+      <label class="nv-rot">Tipos: cor, nome, valor e encontros</label><div id="cf-tipos">${CFG.tipos.map(linhaTipo).join('')}</div>
+      <button class="nv-btn claro" onclick="agMaisTipo()">+ Novo tipo</button><button class="nv-btn" onclick="agSalvarConfig()">Salvar</button>`);
+  };
+  window.agMaisTipo = () => $('cf-tipos').insertAdjacentHTML('beforeend', linhaTipo({ id:'t' + Date.now(), nome:'', cor: CORES_T[0], valor:0, n:1 }));
+  window.agSalvarConfig = async () => {
+    const tipos = [...document.querySelectorAll('#cf-tipos .ag-tipo')].map(l => ({ id: l.dataset.id, cor: l.querySelector('[type=color]').value, nome: l.querySelector('[data-c=nome]').value.trim(), valor: num(l.querySelector('[data-c=valor]').value), n: +l.querySelector('[data-c=n]').value || 1 })).filter(t => t.nome);
+    const novo = { ...CFG, inicio: $('cf-ini').value || '07:00', fim: $('cf-fim').value || '20:30', passo: +$('cf-passo').value, dias: [...document.querySelectorAll('.cf-dia.on')].map(b => +b.dataset.d), tipos };
+    try { await setDoc(doc(db,'config','agenda'), novo); CFG = novo; agFechar(); showToast('Salvo!'); redesenhar(); } catch (e) { falhou(e); }
+  };
+
+  // ─── FINANCEIRO ───
+  const somaV = l => l.reduce((s,i) => s + i.valor, 0);
+  const pct = (a,b) => b ? Math.round(a / b * 100) + '%' : '0%';
+  const nomeMes = m => new Date(m + '-15T12:00:00Z').toLocaleDateString('pt-BR', { month:'long', year:'numeric', timeZone:'UTC' });
+  const mesAdd = (m,n) => { const d = new Date(m + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0,7); };
+  const chave = i => i.uid || semAcento(i.nome);
+
+  function renderFinanceiro() {
+    const el = $('lista-financeiro'); if (!el) return;
+    if (!cfgCarregada) return void (el.innerHTML = '<div class="nv-vazio">Carregando...</div>');
+    if (!cfgOk) return void (el.innerHTML = AVISO_REGRAS);
+    const hoje = hojeISO(), todos = itens();
+    const doMes = todos.filter(i => i.data.startsWith(finMes));
+    const c = doMes.filter(conta), total = somaV(c), pago = somaV(c.filter(i => i.pago));
+    const antes = somaV(todos.filter(i => i.data.startsWith(mesAdd(finMes,-1)) && conta(i)));
+    const hojeL = todos.filter(i => i.data === hoje && conta(i)).sort(ordem);
+    const recebidoHoje = somaV(todos.filter(i => conta(i) && i.pago && i.pagoEm === hoje));
+    const dev = todos.filter(i => aberto(i) && i.data <= hoje).sort(ordem);
+    const trocas = todos.filter(i => i.troca && marcado(i)).sort(ordem).reverse();
+    const base = doMes.filter(i => i.data <= hoje || i.status !== 'marcado');
+    const presenca = [['veio','Vieram'],['faltou','Ausências'],['desmarcado','Desmarcaram'],['marcado','Sem confirmar']].map(([s,r]) => [r, base.filter(i => i.status === s).length]);
+    const faltosos = base.filter(i => i.status === 'faltou' || i.status === 'desmarcado').sort(ordem);
+    const porTipo = {};
+    doMes.filter(marcado).forEach(i => { const t = porTipo[i.tipoNome] ||= { q:0, v:0 }; t.q++; if (conta(i)) t.v += i.valor; });
+    const qMarc = doMes.filter(marcado).length;
+    const grupos = {};
+    todos.filter(marcado).forEach(i => (grupos[chave(i)] ||= []).push(i));
+    const semProx = Object.values(grupos).filter(l => !l.some(i => i.data >= hoje) && l.some(i => i.data >= somaDias(hoje,-60))).map(l => l.sort(ordem).at(-1));
+    const series = {};
+    todos.filter(marcado).forEach(i => (series[i.serie] ||= []).push(i));
+    const acabando = Object.values(series).filter(l => l.length > 1 && l.filter(i => i.data >= hoje).length === 1).map(l => l.sort(ordem).at(-1));
+    const bloco = (rot, v, cls='') => `<div class="fi-box ${cls}"><small>${rot}</small><b>${v}</b></div>`;
+    const lin = (nome, sub, dir, id) => `<div class="nv-card nv-row"><div style="flex:1"${id ? ` class="toque" onclick="agEditar('${id}')"` : ''}><b>${esc(nome)}</b><div class="nv-sub">${sub}</div></div>${dir || ''}</div>`;
+    const vazio = t => `<div class="nv-vazio">${t}</div>`;
+    el.innerHTML = `<div class="ag-nav"><button class="nv-seta" onclick="finIr(-1)">‹</button><b style="flex:1;text-align:center">${nomeMes(finMes)[0].toUpperCase() + nomeMes(finMes).slice(1)}</b><button class="nv-seta" onclick="finIr(1)">›</button></div>
+      <div class="fi-grade">${bloco('Total marcado', BRL(total))}${bloco('Recebido', BRL(pago))}${bloco('A receber', BRL(total - pago))}${bloco('Recebido hoje', BRL(recebidoHoje))}</div>
+      <div class="nv-sub">${pct(pago,total)} já recebido · mês anterior marcado: ${BRL(antes)}${antes ? ` (${total >= antes ? '+' : ''}${Math.round((total - antes) / antes * 100)}%)` : ''}</div>
+      <h3 class="nv-h">Pagamentos de hoje</h3>${hojeL.length ? hojeL.map(i => lin(i.nome, `${esc(i.hora)} · ${BRL(i.valor)}`, `<button class="nv-chip toque${i.pago ? ' on' : ''}" onclick="finPago('${i.id}')">${i.pago ? '✓ Pagou' : 'Marcar pago'}</button>`, i.id)).join('') : vazio('Nada a receber hoje.')}
+      <h3 class="nv-h">Quem está devendo · ${BRL(somaV(dev))}</h3>${dev.length ? dev.map(i => lin(i.nome, `${dm(i.data)}/${i.data.slice(0,4)} · ${esc(i.tipoNome)} · <b>${BRL(i.valor)}</b><br><label class="ag-ck"><input type="checkbox"${i.mostrar !== false ? ' checked' : ''} onchange="finMostrar('${i.id}', this.checked)"> Mostrar para o paciente</label>`, `<button class="nv-chip toque" onclick="finPago('${i.id}')">Marcar pago</button>`)).join('') : vazio('Ninguém devendo. 🎉')}
+      <h3 class="nv-h">Trocas</h3>${trocas.length ? trocas.map(i => lin(i.nome, `${dm(i.data)} · Troca${i.fiz ? '<br>Fiz: ' + esc(i.fiz) : ''}${i.recebi ? '<br>Recebi: ' + esc(i.recebi) : ''}`, '', i.id)).join('') : vazio('Nenhuma troca.')}
+      <h3 class="nv-h">Relatório do mês</h3>
+      <div class="nv-card">${Object.entries(porTipo).sort((a,b) => b[1].q - a[1].q).map(([n,t]) => `<div class="nv-row"><span style="flex:1">${esc(n)}</span><span class="nv-sub">${t.q} · ${pct(t.q,qMarc)}${t.v ? ' · ' + BRL(t.v) : ''}</span></div><div class="nv-barra" style="margin:3px 0 9px"><div style="width:${pct(t.q,qMarc)}"></div></div>`).join('') || 'Sem consultas neste mês.'}</div>
+      <h3 class="nv-h">Presença no mês</h3>
+      <div class="nv-card">${presenca.map(([r,q]) => `<div class="nv-row"><span style="flex:1">${r}</span><span class="nv-sub">${q} · ${pct(q,base.length)}</span></div><div class="nv-barra" style="margin:3px 0 9px"><div style="width:${pct(q,base.length)}"></div></div>`).join('')}</div>
+      ${faltosos.map(i => lin(i.nome, `${dm(i.data)} · ${i.status === 'faltou' ? 'Ausência' : 'Desmarcou'}`, '', i.id)).join('')}
+      <h3 class="nv-h">Pacote no último encontro</h3>${acabando.length ? acabando.map(i => lin(i.nome, `Último: ${dm(i.data)}`, '', i.id)).join('') : vazio('Nenhum.')}
+      <h3 class="nv-h">Sem próxima consulta</h3>${semProx.length ? semProx.map(i => lin(i.nome, `Última: ${dm(i.data)}`, `<button class="nv-chip toque" onclick="agNovo('${somaDias(hoje,1)}','',${i.uid ? `'${i.uid}'` : 'null'})">Marcar</button>`)).join('') : vazio('Todos com data marcada.')}
+      <button class="nv-btn claro" onclick="finBackup()">⬇️ Guardar uma cópia (planilha)</button>`;
+  }
+  window.finIr = async n => { finMes = mesAdd(finMes, n); await lerMes(mesAdd(finMes,-1)); await lerMes(finMes); renderFinanceiro(); };
+  window.finPago = async id => {
+    const i = itens().find(x => x.id === id); if (!i) return;
+    try { await alterar(i, { pago: !i.pago, pagoEm: i.pago ? '' : hojeISO() }); redesenhar(); } catch (e) { falhou(e); }
+  };
+  window.finMostrar = async (id, v) => { const i = itens().find(x => x.id === id); if (i) try { await alterar(i, { mostrar: v }); } catch (e) { falhou(e); } };
+  window.finBackup = async () => {
+    try {
+      const s = await getDocs(collection(db,'agenda'));
+      const cel = v => { let t = String(v ?? ''); if (/^[=+\-@]/.test(t)) t = "'" + t; return `"${t.replace(/"/g,'""')}"`; };
+      const linhas_ = s.docs.map(d => d.data()).sort(ordem).map(i => [i.data.split('-').reverse().join('/'), i.hora, i.nome, i.tipoNome, i.status, String(i.valor).replace('.',','), i.troca ? 'troca' : i.pago ? 'sim' : 'não', i.tel].map(cel).join(';'));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeffData;Hora;Nome;Tipo;Situação;Valor;Pago;WhatsApp\n' + linhas_.join('\n')], { type:'text/csv;charset=utf-8' }));
+      a.download = `agenda-${hojeISO()}.csv`; a.click();
+    } catch (e) { falhou(e); }
+  };
+
+  // ─── ABAS, LEMBRETES DE AMANHÃ E FICHA ───
+  const ABAS_MINHAS = { financeiro:'lista-financeiro', lembrete:'lista-lembrete', confirma:'lista-confirma' };
+  adminMudarAba = (orig => function (aba) {
+    Object.entries(ABAS_MINHAS).forEach(([k,id]) => $(id).style.display = k === aba ? '' : 'none');
+    if (!ABAS_MINHAS[aba]) return orig(aba);
+    orig('agenda');
+    document.querySelectorAll('.adm-tab').forEach(t => t.classList.remove('active'));
+    $('tab-' + aba).classList.add('active'); $('lista-agenda-admin').style.display = 'none';
+    $('tab-' + aba).scrollIntoView({ inline:'center', block:'nearest' });
+    abaAtual = aba;
+    if (aba === 'financeiro') renderFinanceiro(); else renderEnviarHoje();
+  })(adminMudarAba);
+  window._adminMudarAba = a => adminMudarAba(a);
+
+  const TEXTO_LEMBRETE = 'Oi, {nome}! 😊 Passando só para lembrar do nosso horário na {dia}, às {hora}. Se surgir algum imprevisto, é só me avisar com antecedência.';
+  let textoLembrete = TEXTO_LEMBRETE;
+  getDoc(doc(db,'config','mensagens')).then(s => { if (s.exists() && s.data().lembrete) textoLembrete = s.data().lembrete; }).catch(() => {});
+  const ehPacote = i => i.extra || /pacote/i.test(i.tipoNome || '') || ['semanal','quinzenal','pacote','vinte'].includes(i.tipo);
+  // lembrete: consultas fora de pacote, de 2 a 7 dias à frente. Remarcou o dia, volta para a lista.
+  const paraLembrar = () => itens().filter(i => i.status === 'marcado' && !ehPacote(i) && i.lembreteDe !== i.data && i.data >= somaDias(hojeISO(),2) && i.data <= somaDias(hojeISO(),7)).sort(ordem);
+  const paraConfirmar = () => itens().filter(i => marcado(i) && i.data === somaDias(hojeISO(),1)).sort(ordem);
+
+  renderEnviarHoje = function () {
+    if (abaAtual === 'avisos') renderAvisos();
+    migrar();
+    $('enviar-hoje-wrap').style.display = 'none';
+    const lem = paraLembrar(), conf = paraConfirmar();
+    $('badge-lembrete').textContent = lem.length;
+    $('badge-confirma').textContent = conf.filter(i => i.confirmaDe !== i.data).length;
+    const linha = (i, sub, fn, rot) => `<div class="nv-card nv-row"><div style="flex:1"><b>${esc(i.nome)}</b><div class="nv-sub">${sub}</div></div><button class="nv-chip toque on" onclick="${fn}('${i.id}')">${rot}</button></div>`;
+    if (!cfgOk && cfgCarregada) { $('lista-lembrete').innerHTML = $('lista-confirma').innerHTML = AVISO_REGRAS; return; }
+    if (abaAtual === 'lembrete' && !$('ag-texto')) $('lista-lembrete').innerHTML = (lem.map(i => linha(i, `${semana(i.data)}, ${dm(i.data)} às ${esc(i.hora)}`, 'agLembrete', '💬 Lembrar')).join('') || '<div class="nv-vazio">Nenhum lembrete para enviar.</div>') + '<button class="nv-btn claro" onclick="agTexto()">✏️ Mudar o texto</button>';
+    if (abaAtual === 'confirma') $('lista-confirma').innerHTML = conf.map(i => linha(i, `Amanhã às ${esc(i.hora)} · ${esc(i.tipoNome)}`, 'agLembrar', i.confirmaDe === i.data ? '✓ Enviado' : '💬 Enviar')).join('') || '<div class="nv-vazio">Ninguém para amanhã.</div>';
+  };
+  const marcarEnvio = async (i, campo) => { try { await gravarItem({ ...i, [campo]: i.data }); redesenhar(); } catch (e) { falhou(e); } };
+  window.agLembrete = id => {
+    const i = itens().find(x => x.id === id); if (!i) return;
+    const msg = textoLembrete.replace(/\{nome\}/g, primeiro(i.nome)).replace(/\{dia\}/g, `${semana(i.data).toLowerCase()}, ${dm(i.data)}`).replace(/\{hora\}/g, i.hora);
+    if (zap((i.uid && achar(i.uid)?.telefone) || i.tel, msg)) marcarEnvio(i, 'lembreteDe');
+  };
+  window.agLembrar = id => {
+    const i = itens().find(x => x.id === id); if (!i) return;
+    const tel = (i.uid && achar(i.uid)?.telefone) || i.tel;
+    enviarMensagem({ nome: i.nome, telefone: tel }, i);
+    if (tel) marcarEnvio(i, 'confirmaDe');
+  };
+  window.agTexto = () => caixa('Texto do lembrete', `<div class="nv-sub">{nome}, {dia} e {hora} são preenchidos sozinhos. Não apague essas palavras.</div><textarea id="ag-texto" class="ag-in" rows="6">${esc(textoLembrete)}</textarea><button class="nv-btn" onclick="agSalvarTexto()">Salvar</button>`);
+  window.agSalvarTexto = async () => {
+    const t = $('ag-texto').value.trim(); if (!t) return showToast('Escreva o texto');
+    try { await setDoc(doc(db,'config','mensagens'), { lembrete: t }); textoLembrete = t; $('ag-corpo').innerHTML = ''; agFechar(); showToast('Salvo!'); } catch (e) { falhou(e); }
+  };
+
+  renderAgenda = function () {
+    const lista = $('lista-agenda'), p = pacienteAtual; if (!lista || !p) return;
+    if (!cfgOk) return void (lista.innerHTML = AVISO_REGRAS);
+    const l = itens().filter(i => i.uid === p.id && (i.data >= hojeISO() || aberto(i))).sort(ordem);
+    lista.innerHTML = l.length ? l.map(i => `<div class="nv-card nv-row toque" onclick="agDaFicha('${i.id}')"><div style="flex:1"><b>${semana(i.data)}, ${dm(i.data)} às ${esc(i.hora)}</b><div class="nv-sub">${esc(i.tipoNome)}${!marcado(i) ? ' · ' + (i.status === 'faltou' ? 'faltou' : 'desmarcou') : ''}</div></div></div>`).join('') : '<div class="nv-vazio">Nada marcado.</div>';
+  };
+  window.agDaFicha = id => { fecharModal(); window.agEditar(id); };
+  window.agMarcarDaFicha = () => { const id = pacienteAtual?.id; if (!id) return; fecharModal(); window.agNovo(hojeISO(), '', id); };
+
+  salvarGerenciar = async function () {
+    if (!pacienteAtual) return;
+    const btn = $('btn-salvar'); btn.textContent = 'Salvando...'; btn.disabled = true;
+    try {
+      const up = { tipoAtendimento: $('modal-tipo').value, recado: $('modal-recado').value.trim(), substituicoes: $('modal-subs').value.trim(), updatedAt: serverTimestamp() };
+      const pdf = $('modal-pdf-link').value.trim(); if (pdf) up.menuPdfUrl = pdf;
+      await updateDoc(doc(db,'users', pacienteAtual.id), up);
+      showToast('Salvo!'); fecharModal();
+    } catch (e) { console.error(e); showToast('Erro ao salvar. Tente novamente.'); }
+    btn.textContent = 'Salvar alterações'; btn.disabled = false;
+  };
 </script>
 </body>
 </html>
